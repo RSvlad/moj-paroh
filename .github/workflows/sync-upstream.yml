@@ -98,7 +98,8 @@ jobs:
           git push origin "${{ steps.merge.outputs.branch }}"
           # GitHub may not see a fresh push for a moment ("Head sha can't be blank"): retry a few times.
           for attempt in 1 2 3 4 5; do
-            if gh pr create --base main --head "${{ steps.merge.outputs.branch }}" \
+            # --repo: without it gh takes the "upstream" remote added above and asks the template for the PR.
+            if gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "${{ steps.merge.outputs.branch }}" \
               --title "Sync from template ($(date +%Y-%m-%d))" \
               --body "Merge of ${UPSTREAM_REPO}@${UPSTREAM_BRANCH}. If the unit tests fail with a missing text, add it to profiles/paroh/profile.json (README.md, \"Ажурирање из шаблона\")."; then
               exit 0
